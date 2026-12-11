@@ -43,7 +43,7 @@ FIT into the `firmware` partition, sysupgrade), **not** driver porting and
 ## Strategy & decisions
 
 - **Upstream OpenWrt, pinned.** Latest stable: the **25.12** series
-  (`OPENWRT_VERSION ?= v25.12.5`, overridable; kernel 6.12.x). Security support
+  (`OPENWRT_VERSION ?= v25.12.6`, overridable; kernel 6.12.x). Security support
   for 24.10 ends Sept 2026, so 25.12 is the right base. Our changes live as a
   **files overlay + patches** applied to the clone; the clone is never committed.
 - **Private fork.** Shortcuts allowed, no upstreaming goal. But write the DTS and

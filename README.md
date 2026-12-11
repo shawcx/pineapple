@@ -66,7 +66,7 @@ device.
 
 ## What the image contains
 
-- OpenWrt v25.12.5 (Linux 6.12) with LuCI over HTTPS.
+- OpenWrt v25.12.6 (Linux 6.12) with LuCI over HTTPS.
 - The root overlay on the eMMC (about 3 GB free for packages and data). It is
   cleared automatically when a new image is flashed.
 - gpsd and chrony. A USB GPS on `/dev/ttyACM0` is used as a fallback time

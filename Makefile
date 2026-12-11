@@ -8,14 +8,14 @@
 #
 #   make              checkout + feeds + inject + config + download + build
 #   make menuconfig   edit the config, then save the minimal diff to ./diffconfig
-#   make example      build ./example out of tree with the SDK into an .apk
+#   make sdk          unpack the SDK into ./sdk for building packages out of tree
 #
 # Other projects can add their packages to the image through ./local.mk, see below.
 #
 # RAM-boot (Phase 1, no flash writes) uses the initramfs .itb from BIN_DIR.
 
 OPENWRT_URL     ?= https://git.openwrt.org/openwrt/openwrt.git
-OPENWRT_VERSION ?= v25.12.5
+OPENWRT_VERSION ?= v25.12.6
 OPENWRT_DIR     ?= openwrt
 JOBS            ?= $(shell nproc)
 
@@ -26,7 +26,6 @@ DEVICE    := hak5_wifi-pineapple-enterprise-1
 BIN_DIR := $(OPENWRT_DIR)/bin/targets/$(TARGET)/$(SUBTARGET)
 SDK_TAR  = $(firstword $(wildcard $(BIN_DIR)/openwrt-sdk-*.tar.zst))
 SDK_DIR := sdk
-SDK_PKGS = $(SDK_DIR)/bin/packages/$(shell sed -n 's/^CONFIG_TARGET_ARCH_PACKAGES="\(.*\)"/\1/p' $(SDK_DIR)/.config 2>/dev/null)/base
 
 # Local additions that are not part of this repo. ./local.mk (gitignored), if it
 # exists, is read here; typically it includes another project's makefile that
@@ -42,7 +41,7 @@ endef
 .DEFAULT_GOAL := all
 -include local.mk
 
-.PHONY: all checkout feeds inject config download build menuconfig savediff sdk example example-clean clean distclean
+.PHONY: all checkout feeds inject config download build menuconfig savediff sdk clean distclean
 
 all: build
 
@@ -99,15 +98,6 @@ $(SDK_DIR)/.unpacked: $(SDK_TAR)
 	tar --zstd -xf $(SDK_TAR) -C $(SDK_DIR) --strip-components=1
 	$(MAKE) -C $(SDK_DIR) defconfig
 	touch $@
-
-example: sdk
-	ln -sfn $(CURDIR)/example $(SDK_DIR)/package/example
-	$(MAKE) -C $(SDK_DIR) package/example/compile V=s
-	@echo
-	@ls -1 $(SDK_PKGS)/example-*.apk
-
-example-clean:
-	-$(MAKE) -C $(SDK_DIR) package/example/clean
 
 clean:
 	$(MAKE) -C $(OPENWRT_DIR) clean
